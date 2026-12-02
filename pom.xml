@@ -8,7 +8,10 @@
     <groupId>com.poly</groupId>
     <artifactId>sof309-assignment</artifactId>
     <version>1.0-SNAPSHOT</version>
-    <packaging>jar</packaging>
+    <packaging>pom</packaging>
+    <modules>
+        <module>demo</module>
+    </modules>
 
     <name>SOF309 Assignment - AI Driven Test Automation</name>
 
