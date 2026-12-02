@@ -3,6 +3,26 @@
 > Giảng viên hướng dẫn: **ThS. Trần Quang Bình (binhtq7 - Thầy Mười Giáo)**  
 > 📖 [Xem Cẩm nang hướng dẫn chi tiết từng tuần (Tuần 1 đến Tuần 6)](./docs/HUONG_DAN_CHI_TIET_6_TUAN.md)
 
+## Build và kiểm thử dự án
+
+Dự án dùng Java 25. Maven build ứng dụng JSP/Servlet từ `src/` qua module `application`; module `ui-tests` chạy Selenium/TestNG trên Tomcat nhúng.
+
+```powershell
+mvn clean test-compile
+mvn clean test
+mvn clean verify
+```
+
+`mvn clean verify` chạy cả unit tests và UI smoke suite trên Chrome headless; Selenium Manager tải ChromeDriver nếu cần. Báo cáo JUnit nằm tại `application/target/surefire-reports/`, báo cáo TestNG tại `ui-tests/target/failsafe-reports/`. Để deploy WAR vào Tomcat 11, dùng `application/target/polybuilding.war`; các luồng cần cơ sở dữ liệu vẫn cần SQL Server được cấu hình riêng.
+
+Nếu mạng chặn Selenium Manager tải ChromeDriver, cài ChromeDriver khớp với phiên bản Chrome rồi truyền đường dẫn khi chạy:
+
+```powershell
+mvn clean verify "-Dwebdriver.chrome.driver=C:\path\to\chromedriver.exe"
+```
+
+Lần xác minh local gần nhất: 19 unit tests và 9 UI smoke tests đều pass. GitHub Actions chỉ được xác nhận sau khi workflow chạy trên GitHub.
+
 ---
 
 ## 📌 PHẦN I. SƠ ĐỒ LUỒNG THỰC HIỆN (TIMELINE FLOW)
@@ -24,7 +44,7 @@ flowchart LR
 | :---: | :--- | :--- | :--- |
 | **Tuần 1**<br>*(02/11 - 08/11)*<br>**Gặp Buổi 1** | • Khởi tạo Repo từ Template của Thầy.<br>• Đưa Web cá nhân vào `src/main/` và chạy mượt local (**Xong Y1**).<br>• Điền đặc tả `SPECIFICATIONS.md`, nạp AI RAG sinh **Test Plan** & **Test Case** (**Xong Y2**). | • Repo chuẩn tên `SOF309_<LỚP>_<MSSV>_<TÊN>`.<br>• Web chạy được local (`localhost:8080`).<br>• File `TEST_PLAN.md` & `TEST_CASES.md`. | **Chủ Nhật (08/11)**<br>Nộp link Repo cá nhân. |
 | **Tuần 2**<br>*(09/11 - 15/11)*<br>**Gặp Buổi 2** | • Viết Unit Test cho Controller trong `controllers/` (**Xong Y3**).<br>• **`@ParameterizedTest`** + `@CsvSource` kiểm tra biên Form.<br>• **`assertThrows()`** kiểm thử ngoại lệ bắt lỗi nghiệp vụ. | • Thư mục `src/test/java/.../controllers/`.<br>• Lệnh `mvn test` đạt 100% Pass.<br>• File `docs/ai-logs/01_test_design_ai.md`. | **Chủ Nhật (15/11)**<br>Nộp link commit Unit Test. |
-| **Tuần 3**<br>*(16/11 - 22/11)*<br>**Gặp Buổi 3** | • Thiết kế khung **Selenium Page Object Model (POM)** (**Y4 - P1**).<br>• Xây dựng các Page Classes (`LoginPage`, `RegisterPage`, `CrudPage`).<br>• Sử dụng `WebDriverWait` xử lý bất đồng bộ, tương tác DOM. | • Thư mục `src/test/java/.../ui/pages/`.<br>• Kịch bản Selenium mở Chrome chạy mượt mà ở local. | **Chủ Nhật (22/11)**<br>Nộp link commit Selenium POM. |
+| **Tuần 3**<br>*(16/11 - 22/11)*<br>**Gặp Buổi 3** | • Thiết kế khung **Selenium Page Object Model (POM)** (**Y4 - P1**).<br>• Xây dựng các Page Classes (`LoginPage`, `RegisterPage`, `CrudPage`).<br>• Sử dụng `WebDriverWait` xử lý bất đồng bộ, tương tác DOM. | • Thư mục `ui-tests/src/test/java/.../ui/pages/`.<br>• Kịch bản Selenium mở Chrome chạy mượt mà ở local. | **Chủ Nhật (22/11)**<br>Nộp link commit Selenium POM. |
 | **Tuần 4**<br>*(23/11 - 29/11)*<br>**Gặp Buổi 4** | • Nâng cấp **TestNG Framework** chuyên nghiệp (**Y4 - P2**).<br>• Gắn nhãn **`groups = "smoke"`** và ràng buộc `dependsOnMethods`.<br>• **`@DataProvider`** tự động test lặp nhiều tài khoản.<br>• **`ITestListener`** tự động chụp ảnh màn hình khi test fail. | • File cấu hình `testng.xml`.<br>• Thư mục `screenshots/` chứa ảnh lỗi.<br>• File `docs/ai-logs/03_selenium_pom_ai.md`. | **Chủ Nhật (29/11)**<br>Nộp link commit TestNG & Data-Driven. |
 | **Tuần 5**<br>*(30/11 - 06/12)*<br>**Gặp Buổi 5** | • Cấu hình CI/CD với **GitHub Actions** (`.github/workflows/test.yml`) (**Xong Y5**).<br>• Chạy test chế độ Chrome Headless trên Ubuntu.<br>• Upload báo cáo kiểm thử & ảnh chụp lỗi lên tab **Artifacts**.<br>• Đưa stack trace lỗi cho AI phân tích debug (Y6). | • Tab **Actions** trên GitHub sáng đèn **Xanh (Pass)**.<br>• Tải được file zip báo cáo trong Artifacts.<br>• File `docs/ai-logs/04_debug_logs_ai.md`. | **Chủ Nhật (06/12)**<br>Nộp link tab GitHub Actions báo Xanh. |
 | **Tuần 6**<br>*(07/12)*<br>**Gặp Buổi 6 (Tổng kết)** | • Nhờ AI code review và tối ưu mã nguồn test (Y6).<br>• Rà soát đủ các file trong thư mục `docs/ai-logs/` để **đạt điểm A**.<br>• Chuẩn bị Slide thuyết trình bảo vệ (PowerPoint/PDF). | • Đầy đủ 6 file trong `docs/ai-logs/`.<br>• File nén `.zip` nộp bài lưu trữ.<br>• Slide thuyết trình sẵn sàng bảo vệ. | **Thứ 4 (09/12)**<br>Nộp file zip và Slide bảo vệ. |
@@ -74,7 +94,7 @@ git clone https://github.com/<tai-khoan-cua-ban>/SOF309_<MÃ_LỚP>_<MSSV>_<HoTe
 ### 🔹 Bước 4: Viết Test Script & Tài liệu
 1. **[Y2] Kế hoạch & Kịch bản Test:** Mở thư mục `docs/` để điền đặc tả `SPECIFICATIONS.md`, kế hoạch `TEST_PLAN.md` và bảng `TEST_CASES.md`.
 2. **[Y3] Viết JUnit Test:** Viết các class test cho Controller trong `src/test/java/.../controllers/` (xem file mẫu `SampleControllerTest.java`).
-3. **[Y4] Viết Selenium UI Test:** Viết các class Page Object trong `src/test/java/.../ui/pages/` và kịch bản test trong `src/test/java/.../ui/tests/` (xem file mẫu `LoginPage.java` và `LoginTest.java`).
+3. **[Y4] Viết Selenium UI Test:** Viết Page Object và kịch bản Selenium trong `ui-tests/src/test/java/.../ui/` (xem `LoginPage.java` và `LoginE2ETest.java`).
 4. **[Y6] Lưu minh chứng AI (Điểm A):** Ghi chép câu lệnh (prompt), code AI sinh và code bạn tự sửa vào các file trong thư mục `docs/ai-logs/`.
 
 ---
@@ -110,14 +130,13 @@ SOF309_<MÃ_LỚP>_<MSSV>_<HoTen>/
 │   ├── main/                            # [Y1] Mã nguồn Web cá nhân của sinh viên
 │   │   ├── java/
 │   │   └── resources/
-│   └── test/java/com/poly/sof309/
-│       ├── controllers/                 # [Y3] Unit Test cho Controller (Parameterized, Exception)
-│       │   └── SampleControllerTest.java
-│       └── ui/                          # [Y4] Selenium UI Test (Page Object Model)
-│           ├── pages/                   # Các class Page Object (LoginPage.java...)
-│           │   └── LoginPage.java
-│           └── tests/                   # Kịch bản test chạy trên trình duyệt (Data-Driven, Groups)
-│               └── LoginTest.java
+│   └── test/java/                       # [Y3] JUnit unit tests
+│       ├── com/poly/sof309/controllers/
+│       │   └── LoginServletTest.java
+│       └── util/
+├── ui-tests/src/test/java/com/poly/sof309/ui/
+│   ├── pages/LoginPage.java             # [Y4] Selenium Page Object
+│   └── tests/                           # TestNG browser smoke tests
 ├── screenshots/                         # [Y4 & Y5] Thư mục tự động lưu ảnh chụp khi test fail
 ├── .gitignore
 └── README.md

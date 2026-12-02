@@ -1,0 +1,13 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Polybuilding UI smoke suite" verbose="1">
+    <test name="Login page smoke tests">
+        <groups>
+            <run>
+                <include name="smoke"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.poly.sof309.ui.tests.LoginE2ETest"/>
+        </classes>
+    </test>
+</suite>

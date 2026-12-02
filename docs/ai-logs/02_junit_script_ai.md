@@ -5,7 +5,7 @@
 - **Kỹ thuật áp dụng:** Parameterized Test (`@CsvSource`), Exception Testing (`assertThrows`), Timeout Testing (`@Timeout`).
 
 ## 2. Prompt sử dụng
-> "Viết class JUnit 5 test cho AuthService trong Java với 3 kịch bản: 
+> "Viết class JUnit 5 test cho AuthService trong Java với 3 kịch bản:
 > 1. Dùng @ParameterizedTest và @CsvSource để kiểm tra biên dữ liệu đầu vào của hàm validateRegister(username, password) gồm các trường hợp: rỗng, dưới 5 ký tự, mật khẩu dưới 8 ký tự và hợp lệ.
 > 2. Dùng assertThrows để kiểm tra ngoại lệ DuplicateUserException khi đăng ký trùng tài khoản 'admin'.
 > 3. Dùng @Timeout giới hạn 2 giây để đảm bảo hàm xử lý dữ liệu không bị treo."

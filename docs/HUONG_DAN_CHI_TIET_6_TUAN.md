@@ -41,11 +41,11 @@ flowchart TD
 * **Bước 1.2:** Clone repo về máy cá nhân và mở bằng IntelliJ IDEA / VS Code.
 * **Bước 1.3 (Tích hợp Web cũ):**
   * Copy toàn bộ code Web Java từ kỳ trước dán vào: `src/main/java/` và `src/main/resources/`.
-  * Mở `pom.xml`, dán bổ sung các dependency của web cũ (Spring Boot, MySQL, Thymeleaf...).
-  * Khởi động web và kiểm tra tại `http://localhost:8080`: Xác nhận Đăng ký, Đăng nhập và ít nhất 1 chức năng CRUD hoạt động bình thường (**Xong Y1**).
+  * Khai báo source/resources/webapp và dependency thật của ứng dụng trong Maven module; repo này dùng Jakarta Servlet/JSP, Hibernate và SQL Server, không dùng Spring Boot/MySQL.
+  * Deploy `application/target/polybuilding.war` lên Tomcat 11. Đăng nhập/CRUD cần SQL Server được cấu hình; UI smoke test có Tomcat nhúng riêng.
 * **Bước 1.4 (Đặc tả nghiệp vụ):** Mở file `docs/SPECIFICATIONS.md`, mô tả chi tiết:
-  * URL các màn hình (`/login`, `/register`, `/products`).
-  * Danh sách các trường dữ liệu và ràng buộc validation (độ dài, ký tự đặc biệt, giá > 0...).
+  * Các vai trò thực tế (Cư dân, BQL, Lễ tân, Kỹ thuật, Kế toán, Bảo vệ), đăng nhập, phân quyền và màn hình nghiệp vụ.
+  * Các URL hiện có như `/dang-nhap`, `/login`, `/cudan/hoa-don`, `/letan/su-co`.
 * **Bước 1.5 (Ứng dụng AI + RAG):** Copy nội dung `docs/SPECIFICATIONS.md` gửi cho AI (ChatGPT/Claude/Gemini) với prompt:
   > *"Bạn là QA Lead. Dưới đây là đặc tả nghiệp vụ dự án Web của tôi: [Dán nội dung]. Hãy áp dụng kỹ thuật Phân vùng tương đương và Phân tích giá trị biên để thiết kế Test Plan và Bộ Test Case chi tiết cho Controller và UI."*
 * **Bước 1.6:** Lưu kết quả vào `docs/TEST_PLAN.md`, `docs/TEST_CASES.md` và lưu câu lệnh prompt vào `docs/ai-logs/01_test_design_ai.md`.
@@ -65,34 +65,9 @@ flowchart TD
 
 #### 1. Các bước thực hiện:
 * **Bước 2.1:** Mở thư mục `src/test/java/com/poly/sof309/controllers/`. Tạo các class test tương ứng với Controller của web (Ví dụ: `AuthControllerTest.java`, `ProductControllerTest.java`).
-* **Bước 2.2 (Áp dụng Parameterized Test kiểm tra biên form - Lab 2 cũ):**
-  Thay vì viết nhiều hàm test lặp lại, sử dụng `@ParameterizedTest` kết hợp `@CsvSource` để quét qua hàng loạt bộ dữ liệu hợp lệ và không hợp lệ:
-  ```java
-  @ParameterizedTest
-  @DisplayName("Kiểm tra validation đăng ký tài khoản với nhiều bộ dữ liệu biên")
-  @CsvSource({
-      "'', 'password123', false, 'Username không được để trống'",
-      "'user', 'password123', false, 'Username phải từ 5 đến 20 ký tự'",
-      "'validUser', '123', false, 'Mật khẩu phải từ 8 ký tự'",
-      "'validUser', 'Pass@1234', true, 'Đăng ký thành công'"
-  })
-  public void testRegisterValidation(String username, String password, boolean expectedSuccess, String message) {
-      boolean actualResult = authService.validateRegister(username, password);
-      assertEquals(expectedSuccess, actualResult, message);
-  }
-  ```
-* **Bước 2.3 (Áp dụng Exception Testing - Lab 3 cũ):**
-  Kiểm tra hệ thống ném ra ngoại lệ chính xác khi vi phạm nghiệp vụ (ví dụ: đăng ký tài khoản đã tồn tại, nhập giá âm):
-  ```java
-  @Test
-  @DisplayName("Ném ngoại lệ DuplicateUserException khi tài khoản đã tồn tại")
-  public void testRegisterDuplicateUserThrowsException() {
-      assertThrows(DuplicateUserException.class, () -> {
-          authService.registerExistingAccount("admin");
-      });
-  }
-  ```
-* **Bước 2.4 (Áp dụng Timeout Testing):** Thêm `@Timeout(value = 2, unit = TimeUnit.SECONDS)` để kiểm tra các hàm xử lý dữ liệu không bị treo vòng lặp vô tận.
+* **Bước 2.2 (Parameterized Test):** Dùng `@ParameterizedTest` + `@CsvSource` để kiểm tra các tổ hợp tên đăng nhập/mật khẩu thiếu trên servlet `/login`; kiểm tra thêm các URL điều hướng cho từng vai trò.
+* **Bước 2.3 (Exception Testing):** Dùng `assertThrows` với `SaoKeParser` khi file sao kê thiếu cột bắt buộc.
+* **Bước 2.4 (Kiểm thử nghiệp vụ):** Kiểm tra BCrypt bằng mật khẩu đúng/sai và kiểm tra số tiền/ngày giao dịch của CSV; các test không cần SQL Server.
 * **Bước 2.5 (Minh chứng AI):** Ghi chép prompt sinh unit test vào `docs/ai-logs/02_junit_script_ai.md`.
 
 #### 2. Tiêu chí nghiệm thu Tuần 2:
@@ -107,10 +82,7 @@ flowchart TD
 * **Mục tiêu hoàn thành:** Xây dựng khung tự động hoá giao diện Web bằng Selenium WebDriver theo mô hình chuẩn **Page Object Model (POM)**.
 
 #### 1. Các bước thực hiện:
-* **Bước 3.1 (Tạo các Page Classes):** Tại thư mục `src/test/java/com/poly/sof309/ui/pages/`, tạo các class đại diện cho từng trang:
-  * `LoginPage.java`: Chứa các `By locator` (username, password, nút login) và hàm hành động `login(user, pass)`.
-  * `RegisterPage.java`: Chứa locator các trường đăng ký và hàm `register(...)`.
-  * `ProductPage.java`: Chứa locator form thêm mới, sửa, xóa sản phẩm và bảng dữ liệu.
+* **Bước 3.1 (Page Object):** `LoginPage.java` đóng gói locator đúng theo JSP Polybuilding (`username`, `password`, `btnSubmitLogin`, `errorBanner`, sáu tab vai trò) và các hành động trên trang.
 * **Bước 3.2 (Tối ưu Locator & Wait):**
   * Ưu tiên dùng `By.id()`, `By.name()`. Nếu dùng XPath thì dùng XPath tương đối (ví dụ: `//button[@type='submit']`).
   * Sử dụng **`WebDriverWait`** để chờ phần tử sẵn sàng bấm (tránh dùng `Thread.sleep()` gây đơ luồng test):
@@ -119,9 +91,7 @@ flowchart TD
     WebElement btn = wait.until(ExpectedConditions.elementToBeClickable(btnLogin));
     btn.click();
     ```
-* **Bước 3.3 (Tạo Test Scripts):** Tại thư mục `src/test/java/com/poly/sof309/ui/tests/`, viết class chạy test thực tế:
-  * `LoginTest.java`: Mở trình duyệt, nhập tài khoản và assert URL sau đăng nhập.
-  * `CrudTest.java`: Tự động điền form thêm 1 bản ghi mới và assert thông báo thành công.
+* **Bước 3.3 (Tạo Test Scripts):** Selenium mở trang JSP thật trên Tomcat nhúng, kiểm tra trang tải được, validation form trống và hành vi điều khiển giao diện. Không dùng tài khoản giả để tuyên bố đăng nhập DB thành công.
 
 #### 2. Tiêu chí nghiệm thu Tuần 3:
 - [ ] Chạy test Selenium ở máy local: Trình duyệt Chrome tự động bật lên, tự gõ phím, tự click chuột và hoàn thành luồng không bị crash.
@@ -136,32 +106,8 @@ flowchart TD
 * **Kỹ thuật kế thừa từ môn cũ:** Test Groups & Phụ thuộc (Lab 5), DataProvider (Lab 6), Chụp ảnh lỗi & Listener (Lab 8).
 
 #### 1. Các bước thực hiện:
-* **Bước 4.1 (Phân nhóm Test Groups & Ràng buộc phụ thuộc - Lab 5 cũ):**
-  * Gắn nhãn `@Test(groups = "smoke")` cho các ca kiểm thử then chốt: Đăng nhập hợp lệ, Hiển thị danh sách sản phẩm.
-  * Gắn nhãn `@Test(groups = "regression")` cho các ca kiểm thử phụ: Kiểm tra lỗi form, xóa sản phẩm...
-  * Sử dụng `dependsOnMethods`: Luồng sửa/xóa sản phẩm chỉ chạy sau khi luồng thêm mới thành công:
-    ```java
-    @Test(groups = "regression", dependsOnMethods = {"testCreateProductSuccess"})
-    public void testDeleteProduct() { ... }
-    ```
-* **Bước 4.2 (Data-Driven Testing với `@DataProvider` - Lab 6 cũ):**
-  Nạp danh sách tài khoản để tự động kiểm thử đăng nhập hàng loạt:
-  ```java
-  @DataProvider(name = "loginAccounts")
-  public Object[][] getLoginData() {
-      return new Object[][] {
-          {"admin", "123456", true},
-          {"admin", "wrongPass", false},
-          {"lockedUser", "123456", false}
-      };
-  }
-
-  @Test(dataProvider = "loginAccounts", groups = "smoke")
-  public void testLoginDataDriven(String user, String pass, boolean isExpectedSuccess) {
-      loginPage.login(user, pass);
-      // Assert kết quả tương ứng...
-  }
-  ```
+* **Bước 4.1 (Groups & phụ thuộc):** Các bài Selenium gắn `groups = "smoke"`; validation và kiểm tra vai trò phụ thuộc vào bài tải trang thành công.
+* **Bước 4.2 (DataProvider):** `@DataProvider` chạy cùng một kịch bản chọn vai trò cho đủ sáu role đang có trên trang đăng nhập; không cần thông tin đăng nhập giả.
 * **Bước 4.3 (Tự động chụp ảnh màn hình khi Test thất bại - Lab 8 cũ):**
   Tạo class `TestListener` implements `ITestListener` để tự động lưu ảnh vào `screenshots/` mỗi khi có test fail:
   ```java
@@ -170,11 +116,12 @@ flowchart TD
       public void onTestFailure(ITestResult result) {
           TakesScreenshot ts = (TakesScreenshot) DriverManager.getDriver();
           File src = ts.getScreenshotAs(OutputType.FILE);
-          File dest = new File("screenshots/" + result.getName() + "_" + System.currentTimeMillis() + ".png");
+          File dest = new File("target/screenshots/" + result.getName() + "_" + System.currentTimeMillis() + ".png");
           FileUtils.copyFile(src, dest);
       }
   }
   ```
+  Repo triển khai listener tại `ui-tests/src/test/java/com/poly/sof309/ui/tests/UiScreenshotListener.java`; suite TestNG ở `testng.xml`.
 * **Bước 4.4:** Tạo file `testng.xml` ở thư mục gốc để quản lý toàn bộ các Suite và Listener trên.
 
 #### 2. Tiêu chí nghiệm thu Tuần 4:
@@ -212,15 +159,15 @@ flowchart TD
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
+          java-version: '25'
           distribution: 'temurin'
           cache: maven
 
       - name: Run Smoke Tests
-        run: mvn clean test -Dgroups=smoke
+        run: mvn --batch-mode clean verify
 
       - name: Upload Test Report & Screenshots
         if: always()
@@ -228,8 +175,9 @@ flowchart TD
         with:
           name: test-execution-results
           path: |
-            target/surefire-reports/
-            screenshots/
+            application/target/surefire-reports/
+            ui-tests/target/failsafe-reports/
+            ui-tests/target/screenshots/
   ```
 * **Bước 5.3 (Thu thập minh chứng Debug bằng AI - Y6):**
   Mỗi khi gặp lỗi văng Exception (ví dụ: `ElementClickInterceptedException`, `TimeoutException`), sao chép đoạn log lỗi đó gửi cho AI. Lưu nội dung phân tích vào `docs/ai-logs/04_debug_logs_ai.md`.
