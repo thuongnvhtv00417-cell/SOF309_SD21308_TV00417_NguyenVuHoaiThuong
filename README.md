@@ -13,7 +13,9 @@ mvn clean test
 mvn clean verify
 ```
 
-`mvn clean verify` chạy cả unit tests và UI smoke suite trên Chrome headless; Selenium Manager tải ChromeDriver nếu cần. Báo cáo JUnit nằm tại `application/target/surefire-reports/`, báo cáo TestNG tại `ui-tests/target/failsafe-reports/`. Để deploy WAR vào Tomcat 11, dùng `application/target/polybuilding.war`; các luồng cần cơ sở dữ liệu vẫn cần SQL Server được cấu hình riêng.
+`mvn clean verify` chạy cả unit tests và UI smoke suite trên Chrome headless; Selenium Manager tải ChromeDriver nếu cần. Báo cáo JUnit nằm tại `application/target/surefire-reports/`, báo cáo TestNG tại `ui-tests/target/failsafe-reports/`. Ứng dụng đóng gói thành WAR trong `application/target/polybuilding.war`; chạy module `application` bằng Apache Tomcat 11 (Servlet 6.1). Từ thư mục gốc, build bằng `mvn clean package -pl application -am`, sau đó deploy WAR lên Tomcat. Không chạy module `ui-tests` như web server: module này chỉ dùng cho kiểm thử Selenium/TestNG.
+
+SQL Server dùng instance `localhost\SQLEXPRESS` và database `QLCCNew2`. Tạo database/schema bằng `QLCCNew2.sql`, sau đó đặt hai biến môi trường `QLCC_DB_USER` và `QLCC_DB_PASSWORD` cho login SQL riêng của ứng dụng trước khi khởi động Tomcat. Mã nguồn không chứa mật khẩu cơ sở dữ liệu.
 
 Nếu mạng chặn Selenium Manager tải ChromeDriver, cài ChromeDriver khớp với phiên bản Chrome rồi truyền đường dẫn khi chạy:
 
@@ -21,7 +23,7 @@ Nếu mạng chặn Selenium Manager tải ChromeDriver, cài ChromeDriver khớ
 mvn clean verify "-Dwebdriver.chrome.driver=C:\path\to\chromedriver.exe"
 ```
 
-Lần xác minh local gần nhất: 19 unit tests và 9 UI smoke tests đều pass. GitHub Actions chỉ được xác nhận sau khi workflow chạy trên GitHub.
+Trạng thái kiểm thử gần nhất (06/12/2026): JUnit đạt 19/19. Tomcat nhúng khởi chạy ứng dụng và kiểm tra readiness `/dang-nhap` thành công (HTTP 200). Bộ UI hiện có 12 ca smoke/data-driven nhưng chưa xác nhận được; `mvn --batch-mode verify` dừng ở bước khởi tạo ChromeDriver vì Windows Application Control chặn `selenium-manager.exe` trước khi các ca UI tương tác trình duyệt chạy. Có thể chạy lại với ChromeDriver đã được cấp phép trên máy bằng tùy chọn `-Dwebdriver.chrome.driver` bên dưới. Lần full verify local trước đó đạt 19 unit và 9 UI tests; GitHub Actions run `46829738990` cũng xanh trên commit cũ, nên chưa xác nhận các thay đổi hiện tại.
 
 ---
 
@@ -125,20 +127,31 @@ SOF309_<MÃ_LỚP>_<MSSV>_<HoTen>/
 │   ├── TEST_PLAN.md                     # [Y2] Kế hoạch kiểm thử
 │   ├── TEST_CASES.md                    # [Y2] Bộ kịch bản Test Case chi tiết
 │   └── ai-logs/                         # [Y6] Minh chứng tương tác AI (Điểm A)
-│       └── README.md
+│       ├── README.md
+│       ├── 01_test_design_ai.md
+│       ├── 02_junit_script_ai.md
+│       ├── 03_selenium_pom_ai.md
+│       ├── 04_debug_logs_ai.md
+│       ├── 05_github_actions_ai.md
+│       └── 06_code_review_ai.md
 ├── src/
 │   ├── main/                            # [Y1] Mã nguồn Web cá nhân của sinh viên
 │   │   ├── java/
 │   │   └── resources/
 │   └── test/java/                       # [Y3] JUnit unit tests
 │       ├── com/poly/sof309/controllers/
+│       │   ├── AuthControllerTest.java
 │       │   └── LoginServletTest.java
 │       └── util/
 ├── ui-tests/src/test/java/com/poly/sof309/ui/
-│   ├── pages/LoginPage.java             # [Y4] Selenium Page Object
-│   └── tests/                           # TestNG browser smoke tests
-├── screenshots/                         # [Y4 & Y5] Thư mục tự động lưu ảnh chụp khi test fail
+│   ├── pages/LoginPage.java             # [Y4] Page Object đăng nhập
+│   ├── pages/RegisterPage.java          # [Y4] Page Object cấp tài khoản bởi BQL
+│   ├── pages/CrudPage.java              # [Y4] Page Object danh sách/trạng thái tài khoản
+│   └── tests/LoginE2ETest.java          # TestNG browser smoke tests
+├── ui-tests/target/screenshots/          # [Y4 & Y5] Ảnh lỗi do listener tạo, workflow tải lên
 ├── .gitignore
+├── slides/SOF309_Polybuilding_BaoVe.pptx
+├── TV00417_NguyenVuHoaiThuong_SOF309_Assignment.zip
 └── README.md
 ```
 

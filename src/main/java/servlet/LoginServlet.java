@@ -14,6 +14,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.Objects;
 
 /**
  * Servlet dang nhap he thong va tinh toan dieu huong theo Role / Bo phan
@@ -21,8 +22,17 @@ import java.io.PrintWriter;
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
 
-    private TaiKhoanDAO taiKhoanDAO = new TaiKhoanDAO();
-    private CuDanDAO cuDanDAO = new CuDanDAO();
+    private final TaiKhoanDAO taiKhoanDAO;
+    private final CuDanDAO cuDanDAO;
+
+    public LoginServlet() {
+        this(new TaiKhoanDAO(), new CuDanDAO());
+    }
+
+    public LoginServlet(TaiKhoanDAO taiKhoanDAO, CuDanDAO cuDanDAO) {
+        this.taiKhoanDAO = Objects.requireNonNull(taiKhoanDAO, "taiKhoanDAO");
+        this.cuDanDAO = Objects.requireNonNull(cuDanDAO, "cuDanDAO");
+    }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)

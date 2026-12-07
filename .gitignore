@@ -26,6 +26,7 @@ bin/
 *.docx
 *.pptx
 *.xlsx
+!slides/SOF309_Polybuilding_BaoVe.pptx
 Note.md
 HUONG_DAN_TRIEN_KHAI_ASSIGNMENT_GITHUB.md
 01-syllabus-guidelines/

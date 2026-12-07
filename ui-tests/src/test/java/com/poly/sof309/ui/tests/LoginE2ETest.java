@@ -61,10 +61,11 @@ public class LoginE2ETest {
         Assert.assertEquals(loginPage.getRoleTitle(), "Đăng nhập Cư dân");
     }
 
-    @Test(groups = "smoke", dependsOnMethods = "shouldRenderLoginPage")
-    public void shouldShowValidationWhenCredentialsAreEmpty() {
+    @Test(groups = "smoke", dataProvider = "incompleteCredentials",
+            dependsOnMethods = "shouldRenderLoginPage")
+    public void shouldShowValidationWhenCredentialsAreIncomplete(String username, String password) {
         openLoginPage();
-        loginPage.clickLogin();
+        loginPage.login(username, password);
 
         String message = new WebDriverWait(driver, Duration.ofSeconds(5))
                 .until(ignored -> loginPage.getErrorMessage());
@@ -104,6 +105,16 @@ public class LoginE2ETest {
             {"ketoan", "Đăng nhập Kế toán"},
             {"baove", "Đăng nhập Bảo vệ"},
             {"banquanly", "Đăng nhập Ban quản lý"}
+        };
+    }
+
+    @DataProvider(name = "incompleteCredentials")
+    public Object[][] incompleteCredentials() {
+        return new Object[][]{
+            {"", "secret"},
+            {"resident.101", ""},
+            {"staff.letan", ""},
+            {"", ""}
         };
     }
 

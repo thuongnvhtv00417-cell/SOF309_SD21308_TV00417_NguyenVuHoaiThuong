@@ -11,4 +11,7 @@
 > 3. Dùng @Timeout giới hạn 2 giây để đảm bảo hàm xử lý dữ liệu không bị treo."
 
 ## 3. Kết quả thực thi
-- Toàn bộ 6 test cases (4 cases từ `@CsvSource`, 1 case Exception, 1 case Timeout) đều chạy thành công (`PASSED`) trên IntelliJ IDEA.
+- Bản test ban đầu dùng `AuthService` và `DuplicateUserException` chỉ nằm trong source test; chúng không gọi luồng xác thực production. Kết quả pass của các test giả này không được dùng làm bằng chứng kiểm thử controller.
+- Khi rà soát theo checklist, đã bỏ test double đó và thay bằng `AuthControllerTest` dùng DAO mock nhưng gọi `LoginServlet` thật. Các nhánh tài khoản không tồn tại/bị khóa, mật khẩu sai, sai vai trò, cư dân chưa có căn hộ và đăng nhập cư dân thành công đều được kiểm tra.
+- `assertThrows` được giữ ở `SaoKeParserTest` để kiểm tra lỗi nghiệp vụ thật khi CSV thiếu header bắt buộc; `@ParameterizedTest`/`@CsvSource` kiểm tra validation form trong `LoginServletTest`.
+- Sau thay đổi, `mvn --batch-mode -pl application -am test` chạy 19 test, 0 lỗi.
